@@ -14,6 +14,10 @@ import jakarta.ws.rs.core.Response;
 
 @ApplicationScoped
 public class JourneyService {
+    /** Built-in personal currency used by player-owned gameplay (e.g. Challenge Run checkpoints). */
+    public static final String XP_CURRENCY_ID = "tlom::currency::xp";
+    private static final ActivityPackage.Currency XP_CURRENCY = new ActivityPackage.Currency(XP_CURRENCY_ID, "Experience", "XP");
+
     @Inject JourneyRepository repository;
     @Inject PackageRepository packageRepository;
     @Inject PlayerService playerService;
@@ -31,7 +35,9 @@ public class JourneyService {
 
     public JourneyResponse journey() {
         var state = runtimeState();
-        return new JourneyResponse(state.installations(), List.copyOf(state.currencies().values()), List.copyOf(state.campaigns().values()),
+        var currencies = new java.util.ArrayList<>(state.currencies().values());
+        currencies.add(XP_CURRENCY);
+        return new JourneyResponse(state.installations(), List.copyOf(currencies), List.copyOf(state.campaigns().values()),
                 List.copyOf(state.missions().values()), List.copyOf(state.goals().values()), repository.occurrences(playerService.currentPlayer().id()));
     }
 
@@ -54,7 +60,9 @@ public class JourneyService {
     public WalletResponse wallet() {
         String playerId = playerService.currentPlayer().id();
         var state = runtimeState();
-        List<WalletBalance> balances = state.currencies().values().stream()
+        var currencies = new java.util.ArrayList<>(state.currencies().values());
+        currencies.add(XP_CURRENCY);
+        List<WalletBalance> balances = currencies.stream()
                 .map(currency -> new WalletBalance(currency.id(), currency.name(), currency.symbol(), repository.walletBalance(playerId, currency.id()))).toList();
         return new WalletResponse(balances, repository.ledgerCount(playerId));
     }

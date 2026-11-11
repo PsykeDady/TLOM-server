@@ -56,12 +56,21 @@
         </dependency>
         <dependency>
             <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-oidc</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.quarkus</groupId>
             <artifactId>quarkus-junit5</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>io.rest-assured</groupId>
             <artifactId>rest-assured</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-test-security</artifactId>
             <scope>test</scope>
         </dependency>
     </dependencies>
@@ -135,6 +144,25 @@
                 <skipITs>false</skipITs>
                 <quarkus.native.enabled>true</quarkus.native.enabled>
             </properties>
+        </profile>
+        <!-- Installer profile: serves the built Player Client from the same Quarkus app
+             (static files from META-INF/resources). Used only by install.sh / bundles. -->
+        <profile>
+            <id>bundle-ui</id>
+            <properties>
+                <tlom.ui.dir>${project.basedir}/../TLOM/build</tlom.ui.dir>
+            </properties>
+            <build>
+                <resources>
+                    <resource>
+                        <directory>src/main/resources</directory>
+                    </resource>
+                    <resource>
+                        <directory>${tlom.ui.dir}</directory>
+                        <targetPath>META-INF/resources</targetPath>
+                    </resource>
+                </resources>
+            </build>
         </profile>
     </profiles>
 </project>

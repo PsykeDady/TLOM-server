@@ -1,4 +1,5 @@
 package it.tlom.packagecontent;
+import io.quarkus.security.Authenticated;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.GET;
@@ -18,7 +19,7 @@ public class PackageRest {
     @Inject PackageService packageService;
     @GET public java.util.List<ActivityPackage> catalog() { return packageService.catalog(); }
     @GET @Path("/{packageId}") public ActivityPackage packageById(@PathParam("packageId") String packageId) { return packageService.packageById(packageId); }
-    @POST @Path("/{packageId}/install") public Response install(@PathParam("packageId") String packageId, @Valid InstallRequest request) {
+    @POST @Path("/{packageId}/install") @Authenticated public Response install(@PathParam("packageId") String packageId, @Valid InstallRequest request) {
         var installation = packageService.install(packageId, request == null ? Map.of() : request.values());
         return Response.status(Response.Status.CREATED).entity(installation).build();
     }

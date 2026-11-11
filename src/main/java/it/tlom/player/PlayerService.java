@@ -5,12 +5,10 @@ import jakarta.inject.Inject;
 
 @ApplicationScoped
 public class PlayerService {
+    @Inject PlayerIdentityService identityService;
     @Inject PlayerRepository repository;
-    private static final Player DEVELOPMENT_PLAYER = new Player(
-            "player-psyke", "PsykeDady", "it",
-            new Player.Avatar("body-default", "eyes-violet", "top-cyan", "hair-pink"), "1");
 
-    public Player currentPlayer() { return repository.findOrCreate(DEVELOPMENT_PLAYER); }
+    public Player currentPlayer() { return identityService.currentPlayer(); }
 
-    public void lockCurrentPlayer() { repository.lock(DEVELOPMENT_PLAYER.id()); }
+    public void lockCurrentPlayer() { repository.lock(currentPlayer().id()); }
 }

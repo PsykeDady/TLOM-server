@@ -5,7 +5,6 @@ import it.tlom.shared.ApiException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import jakarta.enterprise.event.Observes;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.core.Response;
@@ -15,10 +14,6 @@ public class PackageService {
     private static final String GOAL_REWARD_AMOUNT = "GOAL_REWARD_AMOUNT";
     @Inject PackageRepository repository;
     @Inject JourneyService journeyService;
-
-    void bootstrapHealthyLifestyle(@Observes io.quarkus.runtime.StartupEvent event) {
-        install("healthy-lifestyle", Map.of());
-    }
 
     public List<ActivityPackage> catalog() { return repository.findAll(); }
     public ActivityPackage packageById(String packageId) {

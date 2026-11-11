@@ -31,38 +31,56 @@ export QUARKUS_DATASOURCE_PASSWORD=tlom
 ./mvnw quarkus:dev
 ```
 
-For a production-profile deployment, set `TLOM_DB_URL`, `TLOM_DB_USERNAME`, and `TLOM_DB_PASSWORD`. On a fresh database, `src/main/resources/db/migration/V1__initial_schema.sql` is applied before startup bootstrap.
+For a production-profile deployment, set `TLOM_DB_URL`, `TLOM_DB_USERNAME`, `TLOM_DB_PASSWORD`, `TLOM_OIDC_AUTH_SERVER_URL`, and `TLOM_OIDC_CLIENT_ID`. On a fresh database, Flyway applies every migration in `src/main/resources/db/migration`.
+
+## Authentication
+
+TLOM uses OpenID Connect authorization-code flow with PKCE in the React client. The client receives an access token from the configured issuer and sends it as `Authorization: Bearer <token>`; it never supplies a Player ID. Quarkus validates the token and maps `(iss, sub)` to a stable TLOM Player row. The Player PK remains a TLOM-generated UUID-derived ID, so display names and email addresses are never security identifiers.
+
+On first authenticated access, the server provisions one Player transactionally. The database constraint on `(auth_issuer, auth_subject)` makes repeated or concurrent first requests idempotent. Existing `player-psyke` data is retained by Flyway V2 and mapped to the development issuer/subject for compatibility; normal application code has no fallback Player.
+
+For local development, run the small Keycloak development issuer below, then start the server and React app. It imports the tracked `tlom` realm and exposes it on `http://localhost:8180`:
+
+```sh
+export DOCKER_HOST="unix://$XDG_RUNTIME_DIR/podman/podman.sock"
+podman --remote run --rm --name tlom-keycloak-dev -p 8180:8080 \
+	-e KEYCLOAK_ADMIN=admin -e KEYCLOAK_ADMIN_PASSWORD=admin \
+	-v "$PWD/src/main/resources/tlom-realm.json:/opt/keycloak/data/import/tlom-realm.json:ro" \
+	quay.io/keycloak/keycloak:26.4 start-dev --import-realm
+```
+
+The application uses this same OpenID Connect boundary in every profile. Start the server, then the React app; choose **Sign in** and use either development identity:
+
+```text
+psyke / psyke       # migrated development identity
+player-b / player-b # isolated second Player
+```
+
+The client defaults to `http://localhost:8180/realms/tlom` and client ID `tlom-react`. Override these with `REACT_APP_TLOM_OIDC_AUTHORITY` and `REACT_APP_TLOM_OIDC_CLIENT_ID` when needed. Production configuration uses the server environment variables above; no credentials, passwords, recovery tokens, or MFA data are stored by TLOM.
 
 ## Architecture
 
 The project is organized by feature: `player`, `localization`, `packagecontent`, `journey`, `store`, and `purchase`; shared HTTP error handling remains in `shared`. REST resources call services, which call repositories. Cross-feature service calls are limited to genuine workflows: `PackageService -> JourneyService` creates Player-owned runtime occurrences after a validated installation, while purchases follow `PurchaseRest -> PurchaseService -> StoreService/JourneyService -> PurchaseRepository/JourneyRepository`. Hibernate entity classes remain next to the feature that owns them; no global persistence layer exists.
 
-Implemented features are `player`, `localization`, `packagecontent`, `journey`, `store`, and `purchase`. The deterministic development identity is exposed at `GET /api/v1/me`; authentication is intentionally absent. On server startup, the `healthy-lifestyle` package is installed with its declared defaults, so the development Player starts with a pending Daily walk worth `1 HC`.
+Implemented features are `player`, `localization`, `packagecontent`, `journey`, `store`, and `purchase`. Authentication resolution is kept in `player/PlayerIdentityService`; REST resources and feature services continue to follow REST -> Service -> Repository. Static catalog and localization stay public. Player runtime state begins when the authenticated Player explicitly installs a Package.
 
 ## API
 
-- `GET /api/v1/me`: current development Player.
-- `GET /api/v1/localization/{locale}`: English fallback resource with revision `1` and ETag support. Italian overlays the small migrated label set; unsupported locales return English.
-- `GET /api/v1/packages`, `GET /api/v1/packages/{id}`: catalog definitions without runtime state.
-- `POST /api/v1/packages/{id}/install`: Player intent with optional exposed parameter values. The server resolves defaults/bindings and installation is idempotent by package ID/version.
-- `GET /api/v1/me/journey`: Player installations plus runtime currencies, campaigns, missions, Goals and GoalOccurrences.
-- `POST /api/v1/goal-occurrences/{id}/complete`: authoritative completion. The server resolves rewards and adds ledger facts only once.
-- `GET /api/v1/me/wallet`: Wallet projection calculated from Ledger entries.
-- `GET /api/v1/me/stores`: Store and StoreItem definitions materialized only from installed Packages.
-- `POST /api/v1/stores/{storeId}/purchases`: purchase intent containing only `storeItemId` and `requestId`.
-- `GET /api/v1/me/purchases`: authoritative Purchase history with the immutable price snapshot paid.
+- Public: `GET /api/v1/localization/{locale}`, `GET /api/v1/packages`, and `GET /api/v1/packages/{id}`.
+- Authenticated: `GET /api/v1/me`, `GET /api/v1/me/journey`, `GET /api/v1/me/wallet`, `GET /api/v1/me/stores`, and `GET /api/v1/me/purchases` resolve the Player from the bearer token.
+- Authenticated mutations: `POST /api/v1/packages/{id}/install`, `POST /api/v1/goal-occurrences/{id}/complete`, and `POST /api/v1/stores/{storeId}/purchases`. Knowing another Player's occurrence ID still returns `GOAL_OCCURRENCE_NOT_FOUND` because lookup is scoped to the authenticated Player.
 
 Errors are JSON `{code, message}` responses. Client-provided reward amounts, balances, prices and completion state are never trusted. Purchase debits are negative Ledger entries with `PURCHASE:<purchaseId>` source keys; the Wallet remains a projection of all Ledger entries. A repeated Purchase `requestId` returns the original Purchase and does not create another debit, while a different request ID can buy the same item again when funds permit.
 
 ## Persistence Boundary
 
-PostgreSQL persists the deterministic development Player, Package Installations and their configuration snapshots, GoalOccurrence state, immutable Ledger entries, and Purchase price snapshots. Package Definitions, localization content, currencies/goals/stores materialized from Package Definitions, and Wallet balances are not tables: they are static or derived projections. Wallet remains `SUM(ledger_entry.amount)` scoped by Player and currency, never a mutable persisted balance.
+PostgreSQL persists the Player authentication mapping, Package Installations and their configuration snapshots, GoalOccurrence state, immutable Ledger entries, and Purchase price snapshots. Package Definitions, localization content, currencies/goals/stores materialized from Package Definitions, and Wallet balances are not tables: they are static or derived projections. Wallet remains `SUM(ledger_entry.amount)` scoped by Player and currency, never a mutable persisted balance.
 
 Package installation is unique per Player/package/version. Ledger source keys are unique per Player. Purchase request IDs are unique per Player, so retrying a request after restart returns its original Purchase without another debit. Purchase transactions pessimistically lock the Player row before checking the Ledger balance, then persist Purchase and debit in one Jakarta transaction. Goal completion locks its GoalOccurrence and persists completion plus reward credits in one transaction.
 
 The React API client caches read responses in memory. Localization implements `ETag`/`If-None-Match`; the package and installed Store catalogs use the same cache helper but do not yet expose an ETag. Journey, Wallet and Purchase history are server-authoritative projections refreshed after commands. Restarting the server preserves the persisted authoritative runtime state and rebuilds projections from PostgreSQL plus the static Package catalog.
 
-Party/Master, authentication, Package updates/reconfiguration, scheduling, offline write synchronization and complete localization remain deferred.
+Party/Master, Package updates/reconfiguration, scheduling, offline write synchronization and complete localization remain deferred.
 
 Run server tests with `./mvnw test`.
 # tlom-server

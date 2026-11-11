@@ -1,0 +1,38 @@
+{
+  "realm": "tlom",
+  "enabled": true,
+  "clients": [
+    {
+      "clientId": "tlom-react",
+      "enabled": true,
+      "publicClient": true,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": ["http://localhost:3000/*", "http://localhost:3001/*"],
+      "webOrigins": ["http://localhost:3000", "http://localhost:3001"]
+    }
+  ],
+  "users": [
+    {
+      "id": "player-psyke",
+      "username": "psyke",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "psyke@tlom.local",
+      "firstName": "PsykeDady",
+      "lastName": "Dady",
+      "credentials": [{"type": "password", "value": "psyke", "temporary": false}]
+    },
+    {
+      "id": "player-b",
+      "username": "player-b",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "player-b@tlom.local",
+      "firstName": "Player B",
+      "lastName": "B",
+      "credentials": [{"type": "password", "value": "player-b", "temporary": false}]
+    }
+  ]
+}

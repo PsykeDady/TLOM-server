@@ -10,6 +10,8 @@ import jakarta.persistence.Table;
 public class PlayerEntity {
     @Id
     String id;
+    @Column(name = "auth_issuer") String authenticationIssuer;
+    @Column(name = "auth_subject") String authenticationSubject;
     @Column(name = "display_name") String displayName;
     String locale;
     @Column(name = "avatar_body") String avatarBody;
@@ -20,8 +22,10 @@ public class PlayerEntity {
 
     protected PlayerEntity() { }
 
-    PlayerEntity(Player player) {
+    PlayerEntity(Player player, String authenticationIssuer, String authenticationSubject) {
         id = player.id();
+        this.authenticationIssuer = authenticationIssuer;
+        this.authenticationSubject = authenticationSubject;
         displayName = player.displayName();
         locale = player.locale();
         avatarBody = player.avatar().body();
