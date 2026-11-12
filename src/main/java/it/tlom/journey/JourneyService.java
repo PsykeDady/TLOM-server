@@ -49,9 +49,12 @@ public class JourneyService {
         if ("PENDING".equals(occurrence.status())) {
             var goal = runtimeState().goals().get(occurrence.goalId());
             repository.complete(occurrence.id());
-            goal.rewards().stream().filter(reward -> "CURRENCY".equals(reward.type())).forEach(reward -> {
+            // A goal pays every reward it declares: currency (Wallet) and/or experience (XP currency).
+            goal.rewards().forEach(reward -> {
+                String currencyId = "EXPERIENCE".equals(reward.type()) ? XP_CURRENCY_ID : reward.currencyId();
+                if (currencyId == null || reward.amount() <= 0) return;
                 String sourceKey = "GOAL_OCCURRENCE:" + occurrence.id() + ":" + reward.id();
-                if (!repository.hasLedgerSource(playerId, sourceKey)) repository.addLedger(playerId, new JourneyRepository.LedgerState(sourceKey, reward.currencyId(), reward.amount(), "GOAL_OCCURRENCE", occurrence.id(), sourceKey));
+                if (!repository.hasLedgerSource(playerId, sourceKey)) repository.addLedger(playerId, new JourneyRepository.LedgerState(sourceKey, currencyId, reward.amount(), "GOAL_OCCURRENCE", occurrence.id(), sourceKey));
             });
         }
         return new CompletionResponse(journey(), wallet());

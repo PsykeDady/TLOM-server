@@ -81,15 +81,22 @@ class TlomResourceTest {
         given().when().get("/api/v1/me/journey").then().statusCode(200).body("occurrences[0].status", is("PENDING"));
         String occurrenceId = given().when().get("/api/v1/me/journey").then().extract().path("occurrences[0].id");
         playerAOccurrenceId = occurrenceId;
-        given().when().post("/api/v1/goal-occurrences/" + occurrenceId + "/complete").then().statusCode(200).body("wallet.balances[0].balance", is(1)).body("wallet.ledgerEntryCount", is(1));
-        given().when().post("/api/v1/goal-occurrences/" + occurrenceId + "/complete").then().statusCode(200).body("wallet.balances[0].balance", is(1)).body("wallet.ledgerEntryCount", is(1));
+        // A goal pays its currency AND its experience: the completion produces two ledger entries.
+        given().when().post("/api/v1/goal-occurrences/" + occurrenceId + "/complete").then().statusCode(200)
+                .body("wallet.balances[0].balance", is(1))
+                .body("wallet.balances.find { it.currencyId == 'tlom::currency::xp' }.balance", is(5))
+                .body("wallet.ledgerEntryCount", is(2));
+        given().when().post("/api/v1/goal-occurrences/" + occurrenceId + "/complete").then().statusCode(200)
+                .body("wallet.balances[0].balance", is(1))
+                .body("wallet.balances.find { it.currencyId == 'tlom::currency::xp' }.balance", is(5))
+                .body("wallet.ledgerEntryCount", is(2));
         String purchaseRequest = "{\"storeItemId\":\"healthy-lifestyle::store-item::pizza\",\"requestId\":\"pizza-1\"}";
-        given().contentType("application/json").body(purchaseRequest).when().post("/api/v1/stores/healthy-lifestyle::store::healthy-store/purchases").then().statusCode(200).body("purchase.price.currencyId", is("healthy-lifestyle::currency::healthy-coin")).body("purchase.price.amount", is(1)).body("wallet.balances[0].balance", is(0)).body("wallet.ledgerEntryCount", is(2));
-        given().contentType("application/json").body(purchaseRequest).when().post("/api/v1/stores/healthy-lifestyle::store::healthy-store/purchases").then().statusCode(200).body("purchase.requestId", is("pizza-1")).body("wallet.balances[0].balance", is(0)).body("wallet.ledgerEntryCount", is(2));
+        given().contentType("application/json").body(purchaseRequest).when().post("/api/v1/stores/healthy-lifestyle::store::healthy-store/purchases").then().statusCode(200).body("purchase.price.currencyId", is("healthy-lifestyle::currency::healthy-coin")).body("purchase.price.amount", is(1)).body("wallet.balances[0].balance", is(0)).body("wallet.ledgerEntryCount", is(3));
+        given().contentType("application/json").body(purchaseRequest).when().post("/api/v1/stores/healthy-lifestyle::store::healthy-store/purchases").then().statusCode(200).body("purchase.requestId", is("pizza-1")).body("wallet.balances[0].balance", is(0)).body("wallet.ledgerEntryCount", is(3));
         given().when().get("/api/v1/me/purchases").then().statusCode(200).body("size()", is(1)).body("[0].price.amount", is(1));
         entityManager.clear();
         given().when().get("/api/v1/me/journey").then().statusCode(200).body("occurrences[0].status", is("COMPLETED"));
-        given().when().get("/api/v1/me/wallet").then().statusCode(200).body("balances[0].balance", is(0)).body("ledgerEntryCount", is(2));
+        given().when().get("/api/v1/me/wallet").then().statusCode(200).body("balances[0].balance", is(0)).body("ledgerEntryCount", is(3));
         given().when().get("/api/v1/me/purchases").then().statusCode(200).body("size()", is(1)).body("[0].requestId", is("pizza-1"));
 
         journeyRepository.addLedger(playerService.currentPlayer().id(), new JourneyRepository.LedgerState("test-hc-credit", "healthy-lifestyle::currency::healthy-coin", 1, "TEST", "test-hc-credit", "TEST:test-hc-credit"));
