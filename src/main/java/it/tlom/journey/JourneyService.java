@@ -29,6 +29,11 @@ public class JourneyService {
         return repository.installations(playerId).stream().filter(item -> item.packageId().equals(definition.id()) && item.packageVersion().equals(definition.version())).findFirst().orElseThrow();
     }
 
+    @Transactional
+    public void uninstall(String packageId) {
+        if (!repository.uninstall(playerService.currentPlayer().id(), packageId)) throw new ApiException(Response.Status.NOT_FOUND, "PACKAGE_NOT_INSTALLED");
+    }
+
     public boolean installed(String packageId, String version) {
         return repository.installed(playerService.currentPlayer().id(), packageId, version);
     }

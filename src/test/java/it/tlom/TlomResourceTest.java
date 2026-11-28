@@ -702,6 +702,104 @@ class TlomResourceTest {
                 .body("find { it.id == '" + challengeId + "' }.checkpointAwarded", is(true));
     }
 
+    @Test
+    @Order(34)
+    @TestSecurity(user = "player-a")
+    void uninstallRemovesPackageContentButKeepsLedgerAndPurchaseHistory() {
+        int xpBefore = given().when().get("/api/v1/me/wallet").then().statusCode(200)
+                .extract().path("balances.find { it.currencyId == 'tlom::currency::xp' }.balance");
+        int ledgerBefore = given().when().get("/api/v1/me/wallet").then().statusCode(200).extract().path("ledgerEntryCount");
+        int purchasesBefore = given().when().get("/api/v1/me/purchases").then().statusCode(200).extract().path("size()");
+
+        given().when().delete("/api/v1/packages/healthy-lifestyle").then().statusCode(204);
+
+        given().when().get("/api/v1/me/journey").then().statusCode(200)
+                .body("installations.packageId", not(hasItem("healthy-lifestyle")))
+                .body("installations.packageId", hasItem("study-focus"))
+                .body("occurrences.findAll { it.goalId.startsWith('healthy-lifestyle::') }.size()", is(0));
+        given().when().get("/api/v1/me/stores").then().statusCode(200)
+                .body("stores.id", not(hasItem("healthy-lifestyle::store::healthy-store")))
+                .body("stores.id", hasItem("study-focus::store::study-rewards"));
+        given().when().get("/api/v1/me/wallet").then().statusCode(200)
+                .body("ledgerEntryCount", is(ledgerBefore))
+                .body("balances.find { it.currencyId == 'tlom::currency::xp' }.balance", is(xpBefore));
+        given().when().get("/api/v1/me/purchases").then().statusCode(200).body("size()", is(purchasesBefore));
+
+        given().when().post("/api/v1/goal-occurrences/" + playerAOccurrenceId + "/complete").then().statusCode(404).body("code", is("GOAL_OCCURRENCE_NOT_FOUND"));
+        given().when().delete("/api/v1/packages/healthy-lifestyle").then().statusCode(404).body("code", is("PACKAGE_NOT_INSTALLED"));
+        given().when().delete("/api/v1/packages/unknown-package").then().statusCode(404).body("code", is("PACKAGE_NOT_FOUND"));
+
+        given().contentType("application/json").body("{\"values\":{}}").when().post("/api/v1/packages/healthy-lifestyle/install").then().statusCode(201);
+        given().when().get("/api/v1/me/journey").then().statusCode(200)
+                .body("installations.packageId", hasItem("healthy-lifestyle"))
+                .body("occurrences.find { it.id == '" + playerAOccurrenceId + "' }.status", is("PENDING"));
+        // A reinstall recreates the same occurrence id, so the old ledger source keys keep the rewards idempotent.
+        given().when().post("/api/v1/goal-occurrences/" + playerAOccurrenceId + "/complete").then().statusCode(200)
+                .body("wallet.ledgerEntryCount", is(ledgerBefore))
+                .body("wallet.balances.find { it.currencyId == 'tlom::currency::xp' }.balance", is(xpBefore));
+    }
+
+    @Test
+    @Order(35)
+    @TestSecurity(user = "player-b")
+    void uninstallingAnotherPlayersPackageIsImpossible() {
+        given().when().get("/api/v1/me/journey").then().statusCode(200).body("installations", empty());
+        given().when().delete("/api/v1/packages/healthy-lifestyle").then().statusCode(404).body("code", is("PACKAGE_NOT_INSTALLED"));
+        given().when().get("/api/v1/me/journey").then().statusCode(200).body("installations", empty());
+    }
+
+    @Test
+    @Order(36)
+    @TestSecurity(user = "player-a")
+    void resettingTheAccountWipesProgressButKeepsIdentityAndSharedParties() {
+        String soloPartyId = given().contentType("application/json").body("{\"name\":\"Solo Party\"}").when().post("/api/v1/parties")
+                .then().statusCode(201).extract().path("id");
+
+        given().when().delete("/api/v1/me").then().statusCode(204);
+
+        given().when().get("/api/v1/me").then().statusCode(200).body("id", is(playerAId));
+        given().when().get("/api/v1/me/journey").then().statusCode(200).body("installations", empty()).body("occurrences", empty());
+        given().when().get("/api/v1/me/wallet").then().statusCode(200).body("ledgerEntryCount", is(0));
+        given().when().get("/api/v1/me/purchases").then().statusCode(200).body("size()", is(0));
+        given().when().get("/api/v1/me/challenges").then().statusCode(200).body("size()", is(0));
+        given().when().get("/api/v1/me/parties").then().statusCode(200)
+                .body("id", not(hasItem(soloPartyId)))
+                .body("id", not(hasItems(partyP1Id, partyP2Id)));
+        given().when().get("/api/v1/parties/" + partyP1Id).then().statusCode(404).body("code", is("PARTY_NOT_FOUND"));
+        given().when().get("/api/v1/parties/" + soloPartyId).then().statusCode(404).body("code", is("PARTY_NOT_FOUND"));
+    }
+
+    @Test
+    @Order(37)
+    @TestSecurity(user = "player-b")
+    void partiesWithOtherMembersSurviveTheResetOfTheirCreator() {
+        given().when().get("/api/v1/me/parties").then().statusCode(200).body("id", hasItem(partyP1Id));
+        given().when().get("/api/v1/parties/" + partyP1Id).then().statusCode(200).body("members", hasSize(2)).body("members.playerId", not(hasItem(playerAId)));
+        given().when().get("/api/v1/parties/" + partyP1Id + "/wallet").then().statusCode(200)
+                .body("balances[0].balance", is(2))
+                .body("ledgerEntryCount", is(4));
+    }
+
+    @Test
+    @Order(38)
+    @TestSecurity(user = "player-a")
+    void devResetEmptiesEveryTableAndReprovisionsThePlayer() {
+        given().when().post("/api/v1/dev/database/reset").then().statusCode(204);
+        given().when().get("/api/v1/me").then().statusCode(200).body("id", is(playerAId));
+        given().when().get("/api/v1/me/journey").then().statusCode(200).body("installations", empty()).body("occurrences", empty());
+        given().when().get("/api/v1/me/wallet").then().statusCode(200).body("ledgerEntryCount", is(0));
+        given().when().get("/api/v1/me/parties").then().statusCode(200).body("size()", is(0));
+        given().when().get("/api/v1/me/challenges").then().statusCode(200).body("size()", is(0));
+    }
+
+    @Test
+    @Order(39)
+    @TestSecurity(user = "player-b")
+    void devResetAlsoWipedTheOtherPlayers() {
+        given().when().get("/api/v1/me/parties").then().statusCode(200).body("size()", is(0));
+        given().when().get("/api/v1/me/wallet").then().statusCode(200).body("ledgerEntryCount", is(0));
+    }
+
     private static long longPath(io.restassured.response.ExtractableResponse<io.restassured.response.Response> response, String expression) {
         Number value = response.path(expression);
         return value.longValue();

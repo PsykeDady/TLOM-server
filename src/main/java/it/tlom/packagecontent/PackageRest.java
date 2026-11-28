@@ -5,6 +5,7 @@ import jakarta.validation.Valid;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
@@ -22,6 +23,10 @@ public class PackageRest {
     @POST @Path("/{packageId}/install") @Authenticated public Response install(@PathParam("packageId") String packageId, @Valid InstallRequest request) {
         var installation = packageService.install(packageId, request == null ? Map.of() : request.values());
         return Response.status(Response.Status.CREATED).entity(installation).build();
+    }
+    @DELETE @Path("/{packageId}") @Authenticated public Response uninstall(@PathParam("packageId") String packageId) {
+        packageService.uninstall(packageId);
+        return Response.noContent().build();
     }
     public record InstallRequest(Map<String, Object> values) { }
 }

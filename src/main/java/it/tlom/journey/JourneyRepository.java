@@ -39,6 +39,20 @@ public class JourneyRepository {
         });
     }
 
+    /**
+     * Removes the installation and its goal occurrences. Ledger entries and purchases stay: they are immutable
+     * history and carry no foreign key to the occurrences they were generated from.
+     */
+    @Transactional
+    public boolean uninstall(String playerId, String packageId) {
+        long removed = entityManager.createQuery("delete from PackageInstallationEntity where playerId = :playerId and packageId = :packageId")
+                .setParameter("playerId", playerId).setParameter("packageId", packageId).executeUpdate();
+        if (removed == 0) return false;
+        entityManager.createQuery("delete from GoalOccurrenceEntity where playerId = :playerId and goalId like :goalPrefix")
+                .setParameter("playerId", playerId).setParameter("goalPrefix", packageId + "::goal::%").executeUpdate();
+        return true;
+    }
+
     public List<OccurrenceState> occurrences(String playerId) {
         return entityManager.createQuery("from GoalOccurrenceEntity where playerId = :playerId order by id", GoalOccurrenceEntity.class)
                 .setParameter("playerId", playerId).getResultList().stream().map(GoalOccurrenceEntity::toModel).toList();

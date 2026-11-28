@@ -31,6 +31,11 @@ public class PackageService {
         return journeyService.install(resolveDefinition(definition, values), values);
     }
 
+    public void uninstall(String packageId) {
+        packageById(packageId);
+        journeyService.uninstall(packageId);
+    }
+
     private Map<String, Integer> resolveConfiguration(ActivityPackage definition, Map<String, Object> requestedValues) {
         var parameters = definition.parameters().stream().collect(java.util.stream.Collectors.toMap(ActivityPackage.Parameter::id, parameter -> parameter));
         if (requestedValues.keySet().stream().anyMatch(id -> !parameters.containsKey(id))) throw new ApiException(Response.Status.BAD_REQUEST, "UNKNOWN_PACKAGE_PARAMETER");
