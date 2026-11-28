@@ -183,7 +183,9 @@ public class PartyService {
                 .map(membership -> {
                     Player player = playerRepository.find(membership.playerId());
                     String displayName = player == null ? membership.playerId() : player.displayName();
-                    Player.Avatar avatar = player == null ? new Player.Avatar("body-default", "eyes-violet", "top-cyan", "hair-pink") : player.avatar();
+                    Player.Avatar avatar = player == null ? new Player.Avatar("body-farmer", "eyes-brown", "top-farmer", "hair-short",
+                            "hair-short", "face-clean", "hair-brown", "skin-medium",
+                            "hat-none", "lower-farmer", "shoes-brown", "weapon-none") : player.avatar();
                     return new Member(membership.playerId(), displayName, avatar, membership.joinedAt(), membership.playerId().equals(party.createdByPlayerId()));
                 })
                 .toList();

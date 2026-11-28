@@ -26,7 +26,9 @@ public class PlayerIdentityService {
         if (player != null) return player;
 
         var provisioned = new Player(playerId(issuer, subject), displayName(), "it",
-                new Player.Avatar("body-default", "eyes-violet", "top-cyan", "hair-pink"), "1");
+                new Player.Avatar("body-farmer", "eyes-brown", "top-farmer", "hair-short",
+                        "hair-short", "face-clean", "hair-brown", "skin-medium",
+                        "hat-none", "lower-farmer", "shoes-brown", "weapon-none"), "1");
         repository.createIfMissing(provisioned, issuer, subject);
         return repository.findByAuthenticationIdentity(issuer, subject);
     }
