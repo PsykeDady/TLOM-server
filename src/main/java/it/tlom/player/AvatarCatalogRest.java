@@ -250,7 +250,7 @@ public class AvatarCatalogRest {
     }
 
     private static String arrow() {
-        return path("#b68553", "M6 19h1v15H6z")
+        return path("#b68553", "M6 19h1v9H6zm0 12h1v3H6z")
                 + path("#bdc9dc", "M6 17h1v1h1v2H5v-2h1z")
                 + path("#555964", "M4 31h2v3H4zm3 0h2v3H7z");
     }
