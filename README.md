@@ -10,7 +10,7 @@ Run the server with Java 21:
 ./mvnw quarkus:dev
 ```
 
-Run the React client separately from `../TLOM` with `npm start`. The development client uses `http://localhost:8080/api/v1` by default; set `REACT_APP_TLOM_API_URL` to override it. CORS permits the standard React development ports 3000 and 3001.
+Run the Flutter client separately from `../TLOM-flutter` (see its README). It defaults to `http://localhost:8080/api/v1` and `http://localhost:8180/realms/tlom`; the login screen and desktop environment variables (`TLOM_API_URL`, `TLOM_OIDC_AUTHORITY`, `TLOM_OIDC_CLIENT_ID`) override them. Native clients do not need CORS.
 
 ## PostgreSQL
 
@@ -35,11 +35,11 @@ For a production-profile deployment, set `TLOM_DB_URL`, `TLOM_DB_USERNAME`, `TLO
 
 ## Authentication
 
-TLOM uses OpenID Connect authorization-code flow with PKCE in the React client. The client receives an access token from the configured issuer and sends it as `Authorization: Bearer <token>`; it never supplies a Player ID. Quarkus validates the token and maps `(iss, sub)` to a stable TLOM Player row. The Player PK remains a TLOM-generated UUID-derived ID, so display names and email addresses are never security identifiers.
+TLOM uses OpenID Connect authorization-code flow with PKCE in the Flutter client. The client receives an access token from the configured issuer and sends it as `Authorization: Bearer <token>`; it never supplies a Player ID. Quarkus validates the token and maps `(iss, sub)` to a stable TLOM Player row. The Player PK remains a TLOM-generated UUID-derived ID, so display names and email addresses are never security identifiers.
 
 On first authenticated access, the server provisions one Player transactionally. The database constraint on `(auth_issuer, auth_subject)` makes repeated or concurrent first requests idempotent. Existing `player-psyke` data is retained by Flyway V2 and mapped to the development issuer/subject for compatibility; normal application code has no fallback Player.
 
-For local development, run the small Keycloak development issuer below, then start the server and React app. It imports the tracked `tlom` realm and exposes it on `http://localhost:8180`:
+For local development, run the small Keycloak development issuer below, then start the server and the Flutter client. It imports the tracked `tlom` realm and exposes it on `http://localhost:8180`:
 
 ```sh
 export DOCKER_HOST="unix://$XDG_RUNTIME_DIR/podman/podman.sock"
@@ -49,14 +49,14 @@ podman --remote run --rm --name tlom-keycloak-dev -p 8180:8080 \
 	quay.io/keycloak/keycloak:26.4 start-dev --import-realm
 ```
 
-The application uses this same OpenID Connect boundary in every profile. Start the server, then the React app; choose **Sign in** and use either development identity:
+The application uses this same OpenID Connect boundary in every profile. Start the server, then the Flutter client; choose **Sign in** and use either development identity:
 
 ```text
 psyke / psyke       # migrated development identity
 player-b / player-b # isolated second Player
 ```
 
-The client defaults to `http://localhost:8180/realms/tlom` and client ID `tlom-react`. Override these with `REACT_APP_TLOM_OIDC_AUTHORITY` and `REACT_APP_TLOM_OIDC_CLIENT_ID` when needed. Production configuration uses the server environment variables above; no credentials, passwords, recovery tokens, or MFA data are stored by TLOM.
+The client defaults to `http://localhost:8180/realms/tlom` and client ID `tlom-flutter`. Override these with `TLOM_OIDC_AUTHORITY` / `TLOM_OIDC_CLIENT_ID` (or the client's Server settings) when needed. Existing realms created before the Flutter client existed need the `tlom-flutter` client registered (`TLOM-flutter/tool/register_keycloak_client.sh`, or automatically by the installed `tlom` launcher). Production configuration uses the server environment variables above; no credentials, passwords, recovery tokens, or MFA data are stored by TLOM.
 
 ## Architecture
 
@@ -78,7 +78,7 @@ PostgreSQL persists the Player authentication mapping, Package Installations and
 
 Package installation is unique per Player/package/version. Ledger source keys are unique per Player. Purchase request IDs are unique per Player, so retrying a request after restart returns its original Purchase without another debit. Purchase transactions pessimistically lock the Player row before checking the Ledger balance, then persist Purchase and debit in one Jakarta transaction. Goal completion locks its GoalOccurrence and persists completion plus reward credits in one transaction.
 
-The React API client caches read responses in memory. Localization implements `ETag`/`If-None-Match`; the package and installed Store catalogs use the same cache helper but do not yet expose an ETag. Journey, Wallet and Purchase history are server-authoritative projections refreshed after commands. Restarting the server preserves the persisted authoritative runtime state and rebuilds projections from PostgreSQL plus the static Package catalog.
+The Flutter API client caches read responses in memory. Localization implements `ETag`/`If-None-Match`; the package and installed Store catalogs use the same cache helper but do not yet expose an ETag. Journey, Wallet and Purchase history are server-authoritative projections refreshed after commands. Restarting the server preserves the persisted authoritative runtime state and rebuilds projections from PostgreSQL plus the static Package catalog.
 
 Party/Master, Package updates/reconfiguration, scheduling, offline write synchronization and complete localization remain deferred.
 
