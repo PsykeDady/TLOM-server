@@ -1,4 +1,5 @@
 package it.tlom.journey;
+
 import io.quarkus.security.Authenticated;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.POST;

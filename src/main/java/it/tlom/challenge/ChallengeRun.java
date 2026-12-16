@@ -6,4 +6,4 @@ package it.tlom.challenge;
  * {@code highScoreSeconds} is the longest completed Run. Breaking a Run updates it and restarts {@code startedAt}.
  */
 public record ChallengeRun(String id, String playerId, String name, String startedAt, long highScoreSeconds,
-                           Long checkpointSeconds, int checkpointRewardXp, String createdAt, String revision) { }
+    Long checkpointSeconds, int checkpointRewardXp, String createdAt, String revision) {}

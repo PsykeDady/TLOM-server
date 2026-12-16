@@ -13,7 +13,8 @@ class GoalOccurrenceEntity {
     @Column(name = "goal_id") String goalId;
     String status;
 
-    protected GoalOccurrenceEntity() { }
+    protected GoalOccurrenceEntity() {
+    }
 
     GoalOccurrenceEntity(String id, String playerId, String goalId, String status) {
         this.id = id;
@@ -22,5 +23,7 @@ class GoalOccurrenceEntity {
         this.status = status;
     }
 
-    JourneyRepository.OccurrenceState toModel() { return new JourneyRepository.OccurrenceState(id, goalId, status); }
+    JourneyRepository.OccurrenceState toModel() {
+        return new JourneyRepository.OccurrenceState(id, goalId, status);
+    }
 }

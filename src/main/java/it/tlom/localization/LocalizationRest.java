@@ -1,6 +1,5 @@
 package it.tlom.localization;
 
-
 import jakarta.inject.Inject;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.HeaderParam;
@@ -18,7 +17,8 @@ public class LocalizationRest {
     public Response localization(@PathParam("locale") String locale, @HeaderParam("If-None-Match") String ifNoneMatch) {
         var resource = localizationService.forLocale(locale);
         var tag = new EntityTag(resource.revision());
-        if (tag.toString().equals(ifNoneMatch)) return Response.notModified(tag).build();
+        if (tag.toString().equals(ifNoneMatch))
+            return Response.notModified(tag).build();
         return Response.ok(resource).tag(tag).build();
     }
 }

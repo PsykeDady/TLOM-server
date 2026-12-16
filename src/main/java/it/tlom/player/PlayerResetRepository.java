@@ -15,12 +15,14 @@ public class PlayerResetRepository {
     @PersistenceContext EntityManager entityManager;
 
     public void deleteProgress(String playerId) {
-        List<String> soleParties = entityManager.createNativeQuery("""
+        List<String> soleParties =
+            entityManager.createNativeQuery("""
                 select p.id from parties p
                 where p.created_by_player_id = :playerId
                   and (select count(*) from party_membership m where m.party_id = p.id) <= 1
                 """, String.class).setParameter("playerId", playerId).getResultList();
-        if (!soleParties.isEmpty()) deleteParties(soleParties);
+        if (!soleParties.isEmpty())
+            deleteParties(soleParties);
         // Shared parties survive: the player only leaves them, their history stays readable for the members.
         update("delete from party_membership where player_id = :playerId", playerId);
         update("delete from challenge_run where player_id = :playerId", playerId);
@@ -36,8 +38,12 @@ public class PlayerResetRepository {
                     select g.id from party_campaign_goal g where g.party_campaign_id in (
                         select c.id from party_campaign c where c.party_id in (:partyIds)))
                 """, partyIds);
-        execute("delete from party_campaign_goal where party_campaign_id in (select id from party_campaign where party_id in (:partyIds))", partyIds);
-        execute("delete from party_campaign_mission where party_campaign_id in (select id from party_campaign where party_id in (:partyIds))", partyIds);
+        execute("delete from party_campaign_goal where party_campaign_id in (select id from party_campaign where "
+                + "party_id in (:partyIds))",
+            partyIds);
+        execute("delete from party_campaign_mission where party_campaign_id in (select id from party_campaign where "
+                + "party_id in (:partyIds))",
+            partyIds);
         execute("delete from party_campaign where party_id in (:partyIds)", partyIds);
         execute("delete from party_purchase where party_id in (:partyIds)", partyIds);
         execute("delete from party_ledger_entry where party_id in (:partyIds)", partyIds);

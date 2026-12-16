@@ -16,7 +16,8 @@ class PartyLedgerEntryEntity {
     @Column(name = "source_id") String sourceId;
     @Column(name = "source_key") String sourceKey;
 
-    protected PartyLedgerEntryEntity() { }
+    protected PartyLedgerEntryEntity() {
+    }
 
     PartyLedgerEntryEntity(String partyId, PartyRepository.PartyLedgerState state) {
         id = state.id();
@@ -28,5 +29,7 @@ class PartyLedgerEntryEntity {
         sourceKey = state.sourceKey();
     }
 
-    PartyRepository.PartyLedgerState toModel() { return new PartyRepository.PartyLedgerState(id, currencyId, amount, sourceType, sourceId, sourceKey); }
+    PartyRepository.PartyLedgerState toModel() {
+        return new PartyRepository.PartyLedgerState(id, currencyId, amount, sourceType, sourceId, sourceKey);
+    }
 }

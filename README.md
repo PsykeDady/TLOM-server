@@ -2,6 +2,31 @@
 
 TLOM Server is the authoritative backend for the Player Client. It targets Java 21, uses Quarkus 3.39, Maven, Quarkus REST/Jackson, Jakarta Validation, JUnit 5 and REST Assured.
 
+## Installation
+
+The server is installed independently of the Player Client with `./install.sh` in this repository:
+
+```sh
+./install.sh                 # system-wide /usr/local (sudo only for the copy step)
+./install.sh --local         # per-user ~/.local, no sudo
+./install.sh --bundle        # dist/tlom-server-<version>-linux-<arch>/ + .tar.gz (includes install.sh)
+./install.sh -U [--local]    # uninstall recorded files (keeps config and data)
+./install.sh --dry-run | --no-build | --no-systemd | -h
+```
+
+The installer builds the Quarkus fast-jar, downloads portable PostgreSQL 16 and Keycloak 26.4,
+copies the realm (plus the standalone `tlom-flutter` client definition) and installs
+`<prefix>/bin/tlom` and `<prefix>/bin/tlomctl`. It also writes and, when available, enables
+a systemd **user** unit at `~/.config/systemd/user/tlom.service` (`--no-systemd` skips it):
+
+```sh
+tlomctl start                # or: tlom (foreground + logs)
+systemctl --user start tlom  # after enabling the user unit
+```
+
+An extracted server archive is self-installing (`./install.sh --local` or `sudo ./install.sh`)
+and directly runnable (`./tlomctl start`). No Flutter SDK or Player Client is needed.
+
 ## Development
 
 Run the server with Java 21:
@@ -10,7 +35,7 @@ Run the server with Java 21:
 ./mvnw quarkus:dev
 ```
 
-Run the Flutter client separately from `../TLOM-flutter` (see its README). It defaults to `http://localhost:8080/api/v1` and `http://localhost:8180/realms/tlom`; the login screen and desktop environment variables (`TLOM_API_URL`, `TLOM_OIDC_AUTHORITY`, `TLOM_OIDC_CLIENT_ID`) override them. Native clients do not need CORS.
+Run the Flutter client separately from `../TLOM-flutter` (see its README). The installed desktop client defaults to the local server (`http://127.0.0.1:18080/api/v1`, `http://127.0.0.1:8180/realms/tlom`); dev builds default to `http://localhost:8080/api/v1` and `http://localhost:8180/realms/tlom`. The login screen and desktop environment variables (`TLOM_API_URL`, `TLOM_OIDC_AUTHORITY`, `TLOM_OIDC_CLIENT_ID`) override them. Native clients do not need CORS.
 
 ## PostgreSQL
 

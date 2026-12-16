@@ -45,14 +45,15 @@ public class ChallengeService {
         }
         validateCheckpoint(checkpointSeconds, rewardXp);
         String now = Instant.now().toString();
-        ChallengeRun run = new ChallengeRun("challenge-" + UUID.randomUUID(), playerId, challengeName, now, 0L,
-                checkpointSeconds, rewardXp, now, "1");
+        ChallengeRun run = new ChallengeRun(
+            "challenge-" + UUID.randomUUID(), playerId, challengeName, now, 0L, checkpointSeconds, rewardXp, now, "1");
         repository.add(run);
         return toResponse(run, Instant.now());
     }
 
     @Transactional
-    public ChallengeResponse configureCheckpoint(String challengeId, Long checkpointSeconds, Integer checkpointRewardXp) {
+    public ChallengeResponse configureCheckpoint(
+        String challengeId, Long checkpointSeconds, Integer checkpointRewardXp) {
         String playerId = playerService.currentPlayer().id();
         ChallengeRun run = requireRun(challengeId, playerId, true);
         int rewardXp = checkpointRewardXp == null ? 0 : checkpointRewardXp;
@@ -93,16 +94,21 @@ public class ChallengeService {
 
     private ChallengeRun requireRun(String challengeId, String playerId, boolean lock) {
         ChallengeRun run = repository.findByIdForPlayer(challengeId, playerId, lock);
-        if (run == null) throw new ApiException(Response.Status.NOT_FOUND, "CHALLENGE_NOT_FOUND");
+        if (run == null)
+            throw new ApiException(Response.Status.NOT_FOUND, "CHALLENGE_NOT_FOUND");
         return run;
     }
 
     private int awardCheckpointIfDue(ChallengeRun run, long currentRunSeconds) {
-        if (run.checkpointSeconds() == null || currentRunSeconds < run.checkpointSeconds() || run.checkpointRewardXp() <= 0) return 0;
+        if (run.checkpointSeconds() == null || currentRunSeconds < run.checkpointSeconds()
+            || run.checkpointRewardXp() <= 0)
+            return 0;
         String sourceKey = checkpointSourceKey(run);
-        if (journeyRepository.hasLedgerSource(run.playerId(), sourceKey)) return 0;
-        journeyRepository.addLedger(run.playerId(), new JourneyRepository.LedgerState(sourceKey, JourneyService.XP_CURRENCY_ID,
-                run.checkpointRewardXp(), "CHALLENGE_CHECKPOINT", run.id(), sourceKey));
+        if (journeyRepository.hasLedgerSource(run.playerId(), sourceKey))
+            return 0;
+        journeyRepository.addLedger(run.playerId(),
+            new JourneyRepository.LedgerState(sourceKey, JourneyService.XP_CURRENCY_ID, run.checkpointRewardXp(),
+                "CHALLENGE_CHECKPOINT", run.id(), sourceKey));
         return run.checkpointRewardXp();
     }
 
@@ -115,10 +121,12 @@ public class ChallengeService {
             throw new ApiException(Response.Status.BAD_REQUEST, "INVALID_CHALLENGE_REQUEST");
         }
         if (checkpointSeconds == null) {
-            if (checkpointRewardXp > 0) throw new ApiException(Response.Status.BAD_REQUEST, "INVALID_CHALLENGE_REQUEST");
+            if (checkpointRewardXp > 0)
+                throw new ApiException(Response.Status.BAD_REQUEST, "INVALID_CHALLENGE_REQUEST");
             return;
         }
-        if (checkpointSeconds <= 0) throw new ApiException(Response.Status.BAD_REQUEST, "INVALID_CHALLENGE_REQUEST");
+        if (checkpointSeconds <= 0)
+            throw new ApiException(Response.Status.BAD_REQUEST, "INVALID_CHALLENGE_REQUEST");
     }
 
     private ChallengeResponse toResponse(ChallengeRun run, Instant now) {
@@ -126,17 +134,20 @@ public class ChallengeService {
         boolean checkpointReached = run.checkpointSeconds() != null && currentRunSeconds >= run.checkpointSeconds();
         boolean checkpointAwarded = journeyRepository.hasLedgerSource(run.playerId(), checkpointSourceKey(run));
         return new ChallengeResponse(run.id(), run.name(), run.startedAt(), currentRunSeconds, run.highScoreSeconds(),
-                currentRunSeconds > run.highScoreSeconds(), run.checkpointSeconds(), run.checkpointRewardXp(),
-                checkpointReached, checkpointAwarded);
+            currentRunSeconds > run.highScoreSeconds(), run.checkpointSeconds(), run.checkpointRewardXp(),
+            checkpointReached, checkpointAwarded);
     }
 
     private static long elapsedSeconds(String startedAt, Instant now) {
         return Math.max(0L, Duration.between(Instant.parse(startedAt), now).getSeconds());
     }
 
-    public record ChallengeResponse(String id, String name, String startedAt, long currentRunSeconds, long highScoreSeconds,
-                                    boolean highScoreBeaten, Long checkpointSeconds, int checkpointRewardXp,
-                                    boolean checkpointReached, boolean checkpointAwarded) { }
-    public record BreakResponse(long endedRunSeconds, boolean newHighScore, int checkpointAwardedXp, ChallengeResponse challenge) { }
-    public record ClaimResponse(boolean awarded, int rewardXp, ChallengeResponse challenge) { }
+    public record ChallengeResponse(String id, String name, String startedAt, long currentRunSeconds,
+        long highScoreSeconds, boolean highScoreBeaten, Long checkpointSeconds, int checkpointRewardXp,
+        boolean checkpointReached, boolean checkpointAwarded) {}
+
+    public record BreakResponse(
+        long endedRunSeconds, boolean newHighScore, int checkpointAwardedXp, ChallengeResponse challenge) {}
+
+    public record ClaimResponse(boolean awarded, int rewardXp, ChallengeResponse challenge) {}
 }

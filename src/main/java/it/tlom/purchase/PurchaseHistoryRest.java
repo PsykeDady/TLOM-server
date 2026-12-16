@@ -1,4 +1,5 @@
 package it.tlom.purchase;
+
 import java.util.List;
 import io.quarkus.security.Authenticated;
 import jakarta.inject.Inject;
@@ -14,5 +15,7 @@ public class PurchaseHistoryRest {
     @Inject PurchaseService purchaseService;
 
     @GET
-    public List<Purchase> purchases() { return purchaseService.purchases(); }
+    public List<Purchase> purchases() {
+        return purchaseService.purchases();
+    }
 }

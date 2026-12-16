@@ -12,6 +12,16 @@ import jakarta.ws.rs.core.MediaType;
 @Authenticated
 public class JourneyRest {
     @Inject JourneyService journeyService;
-    @GET @Path("/journey") public JourneyService.JourneyResponse journey() { return journeyService.journey(); }
-    @GET @Path("/wallet") public JourneyService.WalletResponse wallet() { return journeyService.wallet(); }
+
+    @GET
+    @Path("/journey")
+    public JourneyService.JourneyResponse journey() {
+        return journeyService.journey();
+    }
+
+    @GET
+    @Path("/wallet")
+    public JourneyService.WalletResponse wallet() {
+        return journeyService.wallet();
+    }
 }

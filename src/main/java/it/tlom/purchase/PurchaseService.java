@@ -28,7 +28,8 @@ public class PurchaseService {
         playerService.lockCurrentPlayer();
         String playerId = playerService.currentPlayer().id();
         var previousPurchase = purchaseRepository.findByRequestId(playerId, requestId);
-        if (previousPurchase != null) return new PurchaseResult(previousPurchase, journeyService.wallet());
+        if (previousPurchase != null)
+            return new PurchaseResult(previousPurchase, journeyService.wallet());
 
         var store = storeService.storeById(storeId);
         var item = storeService.storeItemById(storeItemId);
@@ -43,14 +44,19 @@ public class PurchaseService {
             throw new ApiException(Response.Status.CONFLICT, "INSUFFICIENT_FUNDS");
         }
 
-        var purchase = new Purchase(requestId, requestId, playerId, store.id(), item.id(), price, Instant.now().toString());
+        var purchase =
+            new Purchase(requestId, requestId, playerId, store.id(), item.id(), price, Instant.now().toString());
         purchaseRepository.add(purchase);
         String sourceKey = "PURCHASE:" + purchase.id();
-        journeyRepository.addLedger(playerId, new JourneyRepository.LedgerState(sourceKey, price.currencyId(), -price.amount(), "PURCHASE", purchase.id(), sourceKey));
+        journeyRepository.addLedger(playerId,
+            new JourneyRepository.LedgerState(
+                sourceKey, price.currencyId(), -price.amount(), "PURCHASE", purchase.id(), sourceKey));
         return new PurchaseResult(purchase, journeyService.wallet());
     }
 
-    public List<Purchase> purchases() { return purchaseRepository.findAll(playerService.currentPlayer().id()); }
+    public List<Purchase> purchases() {
+        return purchaseRepository.findAll(playerService.currentPlayer().id());
+    }
 
-    public record PurchaseResult(Purchase purchase, JourneyService.WalletResponse wallet) { }
+    public record PurchaseResult(Purchase purchase, JourneyService.WalletResponse wallet) {}
 }

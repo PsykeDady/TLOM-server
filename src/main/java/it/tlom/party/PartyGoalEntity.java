@@ -17,7 +17,8 @@ class PartyGoalEntity {
     @Column(name = "reward_amount") int rewardAmount;
     @Column(name = "created_at") String createdAt;
 
-    protected PartyGoalEntity() { }
+    protected PartyGoalEntity() {
+    }
 
     PartyGoalEntity(PartyGoal goal) {
         id = goal.id();

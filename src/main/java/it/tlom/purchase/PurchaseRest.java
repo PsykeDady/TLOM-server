@@ -1,4 +1,5 @@
 package it.tlom.purchase;
+
 import io.quarkus.security.Authenticated;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
@@ -18,7 +19,9 @@ public class PurchaseRest {
     @Path("/{storeId}/purchases")
     @Consumes(MediaType.APPLICATION_JSON)
     public PurchaseService.PurchaseResult purchase(@PathParam("storeId") String storeId, PurchaseRequest request) {
-        return purchaseService.purchase(storeId, request == null ? null : request.storeItemId(), request == null ? null : request.requestId());
+        return purchaseService.purchase(
+            storeId, request == null ? null : request.storeItemId(), request == null ? null : request.requestId());
     }
-    public record PurchaseRequest(String storeItemId, String requestId) { }
+
+    public record PurchaseRequest(String storeItemId, String requestId) {}
 }

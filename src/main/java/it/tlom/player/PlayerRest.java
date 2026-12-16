@@ -20,7 +20,9 @@ public class PlayerRest {
     @Inject PlayerResetService resetService;
 
     @GET
-    public Player currentPlayer() { return playerService.currentPlayer(); }
+    public Player currentPlayer() {
+        return playerService.currentPlayer();
+    }
 
     @PUT
     @Path("/avatar")
@@ -30,12 +32,14 @@ public class PlayerRest {
         return playerService.updateCurrentPlayerAvatar(request == null ? null : request.avatar());
     }
 
-    /** Deletes the progress of the current player (packages, goals, wallet, purchases, parties) but keeps the identity. */
+    /**
+     * Deletes the progress of the current player (packages, goals, wallet, purchases, parties) but keeps the identity.
+     */
     @DELETE
     public Response resetCurrentPlayer() {
         resetService.resetCurrentPlayer();
         return Response.noContent().build();
     }
 
-    public record AvatarRequest(Player.Avatar avatar) { }
+    public record AvatarRequest(Player.Avatar avatar) {}
 }

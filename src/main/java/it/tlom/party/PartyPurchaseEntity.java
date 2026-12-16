@@ -19,7 +19,8 @@ class PartyPurchaseEntity {
     @Column(name = "price_amount") int priceAmount;
     @Column(name = "purchased_at") String purchasedAt;
 
-    protected PartyPurchaseEntity() { }
+    protected PartyPurchaseEntity() {
+    }
 
     PartyPurchaseEntity(PartyPurchase purchase) {
         id = purchase.id();
@@ -35,6 +36,6 @@ class PartyPurchaseEntity {
 
     PartyPurchase toModel() {
         return new PartyPurchase(id, requestId, partyId, playerId, storeId, storeItemId,
-                new ActivityPackage.Price(priceCurrencyId, priceAmount), purchasedAt);
+            new ActivityPackage.Price(priceCurrencyId, priceAmount), purchasedAt);
     }
 }

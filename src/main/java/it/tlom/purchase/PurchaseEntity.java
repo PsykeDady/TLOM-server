@@ -17,7 +17,8 @@ class PurchaseEntity {
     @Column(name = "price_amount") int priceAmount;
     @Column(name = "purchased_at") String purchasedAt;
 
-    protected PurchaseEntity() { }
+    protected PurchaseEntity() {
+    }
 
     PurchaseEntity(Purchase purchase) {
         id = purchase.id();
@@ -32,6 +33,6 @@ class PurchaseEntity {
 
     Purchase toModel() {
         return new Purchase(id, requestId, playerId, storeId, storeItemId,
-                new it.tlom.packagecontent.ActivityPackage.Price(priceCurrencyId, priceAmount), purchasedAt);
+            new it.tlom.packagecontent.ActivityPackage.Price(priceCurrencyId, priceAmount), purchasedAt);
     }
 }

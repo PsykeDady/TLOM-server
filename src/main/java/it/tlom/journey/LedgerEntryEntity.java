@@ -16,7 +16,8 @@ class LedgerEntryEntity {
     @Column(name = "source_id") String sourceId;
     @Column(name = "source_key") String sourceKey;
 
-    protected LedgerEntryEntity() { }
+    protected LedgerEntryEntity() {
+    }
 
     LedgerEntryEntity(String playerId, JourneyRepository.LedgerState state) {
         id = state.id();
@@ -28,5 +29,7 @@ class LedgerEntryEntity {
         sourceKey = state.sourceKey();
     }
 
-    JourneyRepository.LedgerState toModel() { return new JourneyRepository.LedgerState(id, currencyId, amount, sourceType, sourceId, sourceKey); }
+    JourneyRepository.LedgerState toModel() {
+        return new JourneyRepository.LedgerState(id, currencyId, amount, sourceType, sourceId, sourceKey);
+    }
 }

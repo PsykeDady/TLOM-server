@@ -13,7 +13,8 @@ class PartyMembershipEntity {
     @Column(name = "player_id") String playerId;
     @Column(name = "joined_at") String joinedAt;
 
-    protected PartyMembershipEntity() { }
+    protected PartyMembershipEntity() {
+    }
 
     PartyMembershipEntity(String id, String partyId, String playerId, String joinedAt) {
         this.id = id;

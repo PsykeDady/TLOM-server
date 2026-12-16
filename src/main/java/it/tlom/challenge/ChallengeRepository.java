@@ -10,16 +10,25 @@ import jakarta.persistence.PersistenceContext;
 public class ChallengeRepository {
     @PersistenceContext EntityManager entityManager;
 
-    public void add(ChallengeRun run) { entityManager.persist(new ChallengeRunEntity(run)); }
+    public void add(ChallengeRun run) {
+        entityManager.persist(new ChallengeRunEntity(run));
+    }
 
     public ChallengeRun findByIdForPlayer(String id, String playerId, boolean lock) {
-        var entity = entityManager.find(ChallengeRunEntity.class, id, lock ? LockModeType.PESSIMISTIC_WRITE : LockModeType.NONE);
+        var entity =
+            entityManager.find(ChallengeRunEntity.class, id, lock ? LockModeType.PESSIMISTIC_WRITE : LockModeType.NONE);
         return entity == null || !entity.playerId.equals(playerId) ? null : entity.toModel();
     }
 
     public List<ChallengeRun> findByPlayerId(String playerId) {
-        return entityManager.createQuery("from ChallengeRunEntity where playerId = :playerId order by createdAt, id", ChallengeRunEntity.class)
-                .setParameter("playerId", playerId).getResultList().stream().map(ChallengeRunEntity::toModel).toList();
+        return entityManager
+            .createQuery(
+                "from ChallengeRunEntity where playerId = :playerId order by createdAt, id", ChallengeRunEntity.class)
+            .setParameter("playerId", playerId)
+            .getResultList()
+            .stream()
+            .map(ChallengeRunEntity::toModel)
+            .toList();
     }
 
     public void restart(String id, String startedAt, long highScoreSeconds) {

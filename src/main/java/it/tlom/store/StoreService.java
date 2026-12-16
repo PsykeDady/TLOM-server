@@ -21,5 +21,6 @@ public class StoreService {
         return journeyService.storeItemById(storeItemId);
     }
 
-    public record StoreCatalog(java.util.List<ActivityPackage.Store> stores, java.util.List<ActivityPackage.StoreItem> storeItems) { }
+    public record StoreCatalog(
+        java.util.List<ActivityPackage.Store> stores, java.util.List<ActivityPackage.StoreItem> storeItems) {}
 }

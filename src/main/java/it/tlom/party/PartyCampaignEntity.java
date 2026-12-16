@@ -15,7 +15,8 @@ class PartyCampaignEntity {
     @Column(name = "created_at") String createdAt;
     String revision;
 
-    protected PartyCampaignEntity() { }
+    protected PartyCampaignEntity() {
+    }
 
     PartyCampaignEntity(PartyCampaign campaign) {
         id = campaign.id();

@@ -43,7 +43,8 @@ public class PartyRest {
     @Path("/{partyId}/campaigns")
     @Consumes(MediaType.APPLICATION_JSON)
     public Response createCampaign(@PathParam("partyId") String partyId, CreateCampaignRequest request) {
-        PartyService.PartyCampaignDetails details = partyService.createCampaign(partyId, request == null ? null : request.name());
+        PartyService.PartyCampaignDetails details =
+            partyService.createCampaign(partyId, request == null ? null : request.name());
         return Response.status(Response.Status.CREATED).entity(details).build();
     }
 
@@ -55,22 +56,31 @@ public class PartyRest {
 
     @GET
     @Path("/{partyId}/campaigns/{campaignId}")
-    public PartyService.PartyCampaignDetails campaignDetails(@PathParam("partyId") String partyId, @PathParam("campaignId") String campaignId) {
+    public PartyService.PartyCampaignDetails campaignDetails(
+        @PathParam("partyId") String partyId, @PathParam("campaignId") String campaignId) {
         return partyService.campaignDetails(partyId, campaignId);
     }
 
     @POST
     @Path("/{partyId}/campaigns/{campaignId}/missions")
     @Consumes(MediaType.APPLICATION_JSON)
-    public Response createMission(@PathParam("partyId") String partyId, @PathParam("campaignId") String campaignId, CreateMissionRequest request) {
-        List<PartyService.GoalInput> goals = request == null || request.goals() == null ? null : request.goals().stream().map(goal -> new PartyService.GoalInput(goal.name(), goal.description(), goal.rewardAmount())).toList();
-        PartyService.PartyCampaignDetails details = partyService.createMission(partyId, campaignId, request == null ? null : request.name(), goals);
+    public Response createMission(@PathParam("partyId") String partyId, @PathParam("campaignId") String campaignId,
+        CreateMissionRequest request) {
+        List<PartyService.GoalInput> goals = request == null || request.goals() == null
+            ? null
+            : request.goals()
+                  .stream()
+                  .map(goal -> new PartyService.GoalInput(goal.name(), goal.description(), goal.rewardAmount()))
+                  .toList();
+        PartyService.PartyCampaignDetails details =
+            partyService.createMission(partyId, campaignId, request == null ? null : request.name(), goals);
         return Response.status(Response.Status.CREATED).entity(details).build();
     }
 
     @POST
     @Path("/{partyId}/campaigns/{campaignId}/occurrences/{occurrenceId}/complete")
-    public PartyService.PartyCampaignDetails completeOccurrence(@PathParam("partyId") String partyId, @PathParam("campaignId") String campaignId, @PathParam("occurrenceId") String occurrenceId) {
+    public PartyService.PartyCampaignDetails completeOccurrence(@PathParam("partyId") String partyId,
+        @PathParam("campaignId") String campaignId, @PathParam("occurrenceId") String occurrenceId) {
         return partyService.completeOccurrence(partyId, campaignId, occurrenceId);
     }
 
@@ -89,14 +99,21 @@ public class PartyRest {
     @POST
     @Path("/{partyId}/stores/{storeId}/purchases")
     @Consumes(MediaType.APPLICATION_JSON)
-    public PartyEconomyService.PartyPurchaseResult purchase(@PathParam("partyId") String partyId, @PathParam("storeId") String storeId, PurchaseRequest request) {
-        return partyEconomyService.purchase(partyId, storeId, request == null ? null : request.storeItemId(), request == null ? null : request.requestId());
+    public PartyEconomyService.PartyPurchaseResult purchase(
+        @PathParam("partyId") String partyId, @PathParam("storeId") String storeId, PurchaseRequest request) {
+        return partyEconomyService.purchase(partyId, storeId, request == null ? null : request.storeItemId(),
+            request == null ? null : request.requestId());
     }
 
-    public record CreatePartyRequest(String name) { }
-    public record JoinPartyRequest(String code) { }
-    public record CreateCampaignRequest(String name) { }
-    public record CreateMissionRequest(String name, List<CreateGoalRequest> goals) { }
-    public record CreateGoalRequest(String name, String description, Integer rewardAmount) { }
-    public record PurchaseRequest(String storeItemId, String requestId) { }
+    public record CreatePartyRequest(String name) {}
+
+    public record JoinPartyRequest(String code) {}
+
+    public record CreateCampaignRequest(String name) {}
+
+    public record CreateMissionRequest(String name, List<CreateGoalRequest> goals) {}
+
+    public record CreateGoalRequest(String name, String description, Integer rewardAmount) {}
+
+    public record PurchaseRequest(String storeItemId, String requestId) {}
 }

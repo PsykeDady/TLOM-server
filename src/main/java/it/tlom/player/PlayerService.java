@@ -11,19 +11,23 @@ public class PlayerService {
     @Inject PlayerRepository repository;
     @Inject SecurityIdentity securityIdentity;
 
-    public Player currentPlayer() { return identityService.currentPlayer(); }
+    public Player currentPlayer() {
+        return identityService.currentPlayer();
+    }
 
-    public void lockCurrentPlayer() { repository.lock(currentPlayer().id()); }
+    public void lockCurrentPlayer() {
+        repository.lock(currentPlayer().id());
+    }
 
     public Player updateCurrentPlayerAvatar(Player.Avatar avatar) {
         if (avatar == null || isBlank(avatar.body()) || isBlank(avatar.eyes()) || isBlank(avatar.top())
-                || isBlank(avatar.hair()) || isBlank(avatar.hairStyle()) || isBlank(avatar.faceHair())
-                || isBlank(avatar.hairColor()) || isBlank(avatar.skin()) || isBlank(avatar.hat())
-                || isBlank(avatar.lower()) || isBlank(avatar.shoes()) || isBlank(avatar.weapon())) {
+            || isBlank(avatar.hair()) || isBlank(avatar.hairStyle()) || isBlank(avatar.faceHair())
+            || isBlank(avatar.hairColor()) || isBlank(avatar.skin()) || isBlank(avatar.hat()) || isBlank(avatar.lower())
+            || isBlank(avatar.shoes()) || isBlank(avatar.weapon())) {
             throw new it.tlom.shared.ApiException(Response.Status.BAD_REQUEST, "INVALID_AVATAR_REQUEST");
         }
         if ("hair-pink".equals(avatar.hairColor())
-                && !(securityIdentity.hasRole("premium-avatar") || securityIdentity.hasRole("admin"))) {
+            && !(securityIdentity.hasRole("premium-avatar") || securityIdentity.hasRole("admin"))) {
             throw new it.tlom.shared.ApiException(Response.Status.FORBIDDEN, "AVATAR_ASSET_NOT_ACCESSIBLE");
         }
         Player current = identityService.currentPlayer();
@@ -31,5 +35,7 @@ public class PlayerService {
         return repository.find(current.id());
     }
 
-    private static boolean isBlank(String value) { return value == null || value.isBlank(); }
+    private static boolean isBlank(String value) {
+        return value == null || value.isBlank();
+    }
 }

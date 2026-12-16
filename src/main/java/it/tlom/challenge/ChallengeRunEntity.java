@@ -18,7 +18,8 @@ class ChallengeRunEntity {
     @Column(name = "created_at") String createdAt;
     String revision;
 
-    protected ChallengeRunEntity() { }
+    protected ChallengeRunEntity() {
+    }
 
     ChallengeRunEntity(ChallengeRun run) {
         id = run.id();
@@ -33,6 +34,7 @@ class ChallengeRunEntity {
     }
 
     ChallengeRun toModel() {
-        return new ChallengeRun(id, playerId, name, startedAt, highScoreSeconds, checkpointSeconds, checkpointRewardXp, createdAt, revision);
+        return new ChallengeRun(id, playerId, name, startedAt, highScoreSeconds, checkpointSeconds, checkpointRewardXp,
+            createdAt, revision);
     }
 }

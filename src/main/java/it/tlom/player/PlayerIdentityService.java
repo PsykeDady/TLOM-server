@@ -19,30 +19,35 @@ public class PlayerIdentityService {
 
     @Transactional
     public Player currentPlayer() {
-        if (securityIdentity.isAnonymous()) throw new NotAuthorizedException("Bearer");
+        if (securityIdentity.isAnonymous())
+            throw new NotAuthorizedException("Bearer");
         String subject = securityIdentity.getPrincipal().getName();
         String issuer = issuer();
         var player = repository.findByAuthenticationIdentity(issuer, subject);
-        if (player != null) return player;
+        if (player != null)
+            return player;
 
         var provisioned = new Player(playerId(issuer, subject), displayName(), "it",
-                new Player.Avatar("body-farmer", "eyes-brown", "top-farmer", "hair-short",
-                        "hair-short", "face-clean", "hair-brown", "skin-medium",
-                        "hat-none", "lower-farmer", "shoes-brown", "weapon-none"), "1");
+            new Player.Avatar("body-farmer", "eyes-brown", "top-farmer", "hair-short", "hair-short", "face-clean",
+                "hair-brown", "skin-medium", "hat-none", "lower-farmer", "shoes-brown", "weapon-none"),
+            "1");
         repository.createIfMissing(provisioned, issuer, subject);
         return repository.findByAuthenticationIdentity(issuer, subject);
     }
 
     private String issuer() {
-        if (securityIdentity.getPrincipal() instanceof JsonWebToken token && token.getIssuer() != null) return token.getIssuer();
-        if (LaunchMode.current() == LaunchMode.TEST) return TEST_ISSUER;
+        if (securityIdentity.getPrincipal() instanceof JsonWebToken token && token.getIssuer() != null)
+            return token.getIssuer();
+        if (LaunchMode.current() == LaunchMode.TEST)
+            return TEST_ISSUER;
         throw new NotAuthorizedException("Bearer");
     }
 
     private String displayName() {
         if (securityIdentity.getPrincipal() instanceof JsonWebToken token) {
             var preferredUsername = token.getClaim("preferred_username");
-            if (preferredUsername != null && !preferredUsername.toString().isBlank()) return preferredUsername.toString();
+            if (preferredUsername != null && !preferredUsername.toString().isBlank())
+                return preferredUsername.toString();
         }
         return securityIdentity.getPrincipal().getName();
     }

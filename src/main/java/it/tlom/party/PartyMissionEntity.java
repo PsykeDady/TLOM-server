@@ -13,7 +13,8 @@ class PartyMissionEntity {
     String name;
     @Column(name = "created_at") String createdAt;
 
-    protected PartyMissionEntity() { }
+    protected PartyMissionEntity() {
+    }
 
     PartyMissionEntity(PartyMission mission) {
         id = mission.id();

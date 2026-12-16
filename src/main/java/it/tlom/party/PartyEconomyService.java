@@ -23,23 +23,32 @@ public class PartyEconomyService {
     public static final String PARTY_STORE_ID = "party::store::party-store";
     private static final String PARTY_STORE_NAME = "Party Store";
 
-    private static final ActivityPackage.StoreItem PARTY_SNACK = new ActivityPackage.StoreItem("party::store-item::party-snack", "Party Snack", "A small shared treat.", new ActivityPackage.Price(PARTY_CURRENCY_ID, 3));
-    private static final ActivityPackage.StoreItem PARTY_BANNER = new ActivityPackage.StoreItem("party::store-item::party-banner", "Party Banner", "A banner for the shared hall.", new ActivityPackage.Price(PARTY_CURRENCY_ID, 5));
-    private static final ActivityPackage.StoreItem PARTY_FEAST = new ActivityPackage.StoreItem("party::store-item::party-feast", "Party Feast", "A feast for the whole Party.", new ActivityPackage.Price(PARTY_CURRENCY_ID, 10));
-    private static final ActivityPackage.Store PARTY_STORE = new ActivityPackage.Store(PARTY_STORE_ID, PARTY_STORE_NAME, List.of(PARTY_SNACK.id(), PARTY_BANNER.id(), PARTY_FEAST.id()));
+    private static final ActivityPackage.StoreItem PARTY_SNACK =
+        new ActivityPackage.StoreItem("party::store-item::party-snack", "Party Snack", "A small shared treat.",
+            new ActivityPackage.Price(PARTY_CURRENCY_ID, 3));
+    private static final ActivityPackage.StoreItem PARTY_BANNER =
+        new ActivityPackage.StoreItem("party::store-item::party-banner", "Party Banner",
+            "A banner for the shared hall.", new ActivityPackage.Price(PARTY_CURRENCY_ID, 5));
+    private static final ActivityPackage.StoreItem PARTY_FEAST =
+        new ActivityPackage.StoreItem("party::store-item::party-feast", "Party Feast", "A feast for the whole Party.",
+            new ActivityPackage.Price(PARTY_CURRENCY_ID, 10));
+    private static final ActivityPackage.Store PARTY_STORE = new ActivityPackage.Store(
+        PARTY_STORE_ID, PARTY_STORE_NAME, List.of(PARTY_SNACK.id(), PARTY_BANNER.id(), PARTY_FEAST.id()));
 
     @Inject PartyRepository repository;
     @Inject PlayerIdentityService identityService;
 
     public PartyWalletResponse wallet(String partyId) {
         requireMember(partyId, identityService.currentPlayer().id());
-        List<PartyWalletBalance> balances = List.of(new PartyWalletBalance(PARTY_CURRENCY_ID, PARTY_CURRENCY_NAME, PARTY_CURRENCY_SYMBOL, repository.partyWalletBalance(partyId, PARTY_CURRENCY_ID)));
+        List<PartyWalletBalance> balances = List.of(new PartyWalletBalance(PARTY_CURRENCY_ID, PARTY_CURRENCY_NAME,
+            PARTY_CURRENCY_SYMBOL, repository.partyWalletBalance(partyId, PARTY_CURRENCY_ID)));
         return new PartyWalletResponse(balances, repository.partyLedgerCount(partyId));
     }
 
     public PartyStoreCatalog stores(String partyId) {
         requireMember(partyId, identityService.currentPlayer().id());
-        return new PartyStoreCatalog(List.of(PARTY_STORE), PARTY_STORE.itemIds().stream().map(PartyEconomyService::storeItemById).toList());
+        return new PartyStoreCatalog(
+            List.of(PARTY_STORE), PARTY_STORE.itemIds().stream().map(PartyEconomyService::storeItemById).toList());
     }
 
     @Transactional
@@ -51,7 +60,8 @@ public class PartyEconomyService {
         }
         repository.lockParty(partyId);
         PartyPurchase previousPurchase = repository.findPartyPurchase(partyId, requestId);
-        if (previousPurchase != null) return new PartyPurchaseResult(previousPurchase, wallet(partyId));
+        if (previousPurchase != null)
+            return new PartyPurchaseResult(previousPurchase, wallet(partyId));
 
         if (!PARTY_STORE_ID.equals(storeId)) {
             throw new ApiException(Response.Status.NOT_FOUND, "STORE_NOT_FOUND");
@@ -68,10 +78,13 @@ public class PartyEconomyService {
             throw new ApiException(Response.Status.CONFLICT, "INSUFFICIENT_FUNDS");
         }
 
-        PartyPurchase purchase = new PartyPurchase("party-purchase-" + UUID.randomUUID(), requestId, partyId, playerId, PARTY_STORE_ID, item.id(), price, Instant.now().toString());
+        PartyPurchase purchase = new PartyPurchase("party-purchase-" + UUID.randomUUID(), requestId, partyId, playerId,
+            PARTY_STORE_ID, item.id(), price, Instant.now().toString());
         repository.addPartyPurchase(purchase);
         String sourceKey = "PARTY_PURCHASE:" + purchase.id();
-        repository.addPartyLedger(partyId, new PartyRepository.PartyLedgerState(sourceKey, price.currencyId(), -price.amount(), "PURCHASE", purchase.id(), sourceKey));
+        repository.addPartyLedger(partyId,
+            new PartyRepository.PartyLedgerState(
+                sourceKey, price.currencyId(), -price.amount(), "PURCHASE", purchase.id(), sourceKey));
         return new PartyPurchaseResult(purchase, wallet(partyId));
     }
 
@@ -82,14 +95,20 @@ public class PartyEconomyService {
     }
 
     private static ActivityPackage.StoreItem storeItemById(String storeItemId) {
-        if (PARTY_SNACK.id().equals(storeItemId)) return PARTY_SNACK;
-        if (PARTY_BANNER.id().equals(storeItemId)) return PARTY_BANNER;
-        if (PARTY_FEAST.id().equals(storeItemId)) return PARTY_FEAST;
+        if (PARTY_SNACK.id().equals(storeItemId))
+            return PARTY_SNACK;
+        if (PARTY_BANNER.id().equals(storeItemId))
+            return PARTY_BANNER;
+        if (PARTY_FEAST.id().equals(storeItemId))
+            return PARTY_FEAST;
         throw new ApiException(Response.Status.NOT_FOUND, "STORE_ITEM_NOT_FOUND");
     }
 
-    public record PartyWalletBalance(String currencyId, String name, String symbol, int balance) { }
-    public record PartyWalletResponse(List<PartyWalletBalance> balances, int ledgerEntryCount) { }
-    public record PartyStoreCatalog(List<ActivityPackage.Store> stores, List<ActivityPackage.StoreItem> storeItems) { }
-    public record PartyPurchaseResult(PartyPurchase purchase, PartyWalletResponse wallet) { }
+    public record PartyWalletBalance(String currencyId, String name, String symbol, int balance) {}
+
+    public record PartyWalletResponse(List<PartyWalletBalance> balances, int ledgerEntryCount) {}
+
+    public record PartyStoreCatalog(List<ActivityPackage.Store> stores, List<ActivityPackage.StoreItem> storeItems) {}
+
+    public record PartyPurchaseResult(PartyPurchase purchase, PartyWalletResponse wallet) {}
 }

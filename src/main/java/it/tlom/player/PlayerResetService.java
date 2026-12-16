@@ -9,7 +9,9 @@ public class PlayerResetService {
     @Inject PlayerService playerService;
     @Inject PlayerResetRepository repository;
 
-    /** Wipes the progress of the current player. The identity row and the profile stay, so the account keeps working. */
+    /**
+     * Wipes the progress of the current player. The identity row and the profile stay, so the account keeps working.
+     */
     @Transactional
     public void resetCurrentPlayer() {
         var player = playerService.currentPlayer();

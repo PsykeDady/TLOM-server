@@ -15,7 +15,8 @@ class PartyEntity {
     String revision;
     @Column(name = "join_code") String joinCode;
 
-    protected PartyEntity() { }
+    protected PartyEntity() {
+    }
 
     PartyEntity(Party party) {
         id = party.id();

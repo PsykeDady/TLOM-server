@@ -8,8 +8,7 @@ import jakarta.persistence.Table;
 @Entity
 @Table(name = "players")
 public class PlayerEntity {
-    @Id
-    String id;
+    @Id String id;
     @Column(name = "auth_issuer") String authenticationIssuer;
     @Column(name = "auth_subject") String authenticationSubject;
     @Column(name = "display_name") String displayName;
@@ -28,7 +27,8 @@ public class PlayerEntity {
     @Column(name = "avatar_weapon") String avatarWeapon;
     String revision;
 
-    protected PlayerEntity() { }
+    protected PlayerEntity() {
+    }
 
     PlayerEntity(Player player, String authenticationIssuer, String authenticationSubject) {
         id = player.id();
@@ -52,9 +52,9 @@ public class PlayerEntity {
     }
 
     Player toModel() {
-        return new Player(id, displayName, locale, new Player.Avatar(
-                avatarBody, avatarEyes, avatarTop, avatarHair,
-                avatarHairStyle, avatarFaceHair, avatarHairColor, avatarSkin,
-                avatarHat, avatarLower, avatarShoes, avatarWeapon), revision);
+        return new Player(id, displayName, locale,
+            new Player.Avatar(avatarBody, avatarEyes, avatarTop, avatarHair, avatarHairStyle, avatarFaceHair,
+                avatarHairColor, avatarSkin, avatarHat, avatarLower, avatarShoes, avatarWeapon),
+            revision);
     }
 }

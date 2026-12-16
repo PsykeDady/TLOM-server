@@ -20,20 +20,19 @@ public class ChallengeRest {
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
     public Response create(CreateChallengeRequest request) {
-        ChallengeService.ChallengeResponse challenge = challengeService.create(
-                request == null ? null : request.name(),
-                request == null ? null : request.checkpointSeconds(),
-                request == null ? null : request.checkpointRewardXp());
+        ChallengeService.ChallengeResponse challenge = challengeService.create(request == null ? null : request.name(),
+            request == null ? null : request.checkpointSeconds(),
+            request == null ? null : request.checkpointRewardXp());
         return Response.status(Response.Status.CREATED).entity(challenge).build();
     }
 
     @PUT
     @Path("/{challengeId}/checkpoint")
     @Consumes(MediaType.APPLICATION_JSON)
-    public ChallengeService.ChallengeResponse configureCheckpoint(@PathParam("challengeId") String challengeId, CheckpointRequest request) {
-        return challengeService.configureCheckpoint(challengeId,
-                request == null ? null : request.checkpointSeconds(),
-                request == null ? null : request.checkpointRewardXp());
+    public ChallengeService.ChallengeResponse configureCheckpoint(
+        @PathParam("challengeId") String challengeId, CheckpointRequest request) {
+        return challengeService.configureCheckpoint(challengeId, request == null ? null : request.checkpointSeconds(),
+            request == null ? null : request.checkpointRewardXp());
     }
 
     @POST
@@ -48,6 +47,7 @@ public class ChallengeRest {
         return challengeService.breakRun(challengeId);
     }
 
-    public record CreateChallengeRequest(String name, Long checkpointSeconds, Integer checkpointRewardXp) { }
-    public record CheckpointRequest(Long checkpointSeconds, Integer checkpointRewardXp) { }
+    public record CreateChallengeRequest(String name, Long checkpointSeconds, Integer checkpointRewardXp) {}
+
+    public record CheckpointRequest(Long checkpointSeconds, Integer checkpointRewardXp) {}
 }

@@ -12,7 +12,8 @@ class PartyGoalOccurrenceEntity {
     @Column(name = "party_goal_id") String partyGoalId;
     String status;
 
-    protected PartyGoalOccurrenceEntity() { }
+    protected PartyGoalOccurrenceEntity() {
+    }
 
     PartyGoalOccurrenceEntity(PartyGoalOccurrence occurrence) {
         id = occurrence.id();

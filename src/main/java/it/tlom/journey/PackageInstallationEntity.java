@@ -14,9 +14,11 @@ class PackageInstallationEntity {
     @Column(name = "package_version") String packageVersion;
     @Column(name = "configuration_json") String configurationJson;
 
-    protected PackageInstallationEntity() { }
+    protected PackageInstallationEntity() {
+    }
 
-    PackageInstallationEntity(String id, String playerId, String packageId, String packageVersion, String configurationJson) {
+    PackageInstallationEntity(
+        String id, String playerId, String packageId, String packageVersion, String configurationJson) {
         this.id = id;
         this.playerId = playerId;
         this.packageId = packageId;

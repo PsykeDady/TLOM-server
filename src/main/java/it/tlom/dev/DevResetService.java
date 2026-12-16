@@ -29,7 +29,8 @@ public class DevResetService {
 
     @Transactional
     public void resetEverything() {
-        if (!enabled) throw new ApiException(Response.Status.NOT_FOUND, "DEV_TOOLS_DISABLED");
+        if (!enabled)
+            throw new ApiException(Response.Status.NOT_FOUND, "DEV_TOOLS_DISABLED");
         entityManager.createNativeQuery(TRUNCATE).executeUpdate();
         entityManager.clear();
     }
